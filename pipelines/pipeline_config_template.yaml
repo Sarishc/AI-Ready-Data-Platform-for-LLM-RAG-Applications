@@ -1,0 +1,115 @@
+# AI Data Platform Pipeline Configuration Template
+# Copy this to your Airflow Variables as 'ai_data_pipeline_config'
+# Or save as config/pipeline_config.yaml for local testing
+
+# Ingestion Configuration
+ingestion:
+  pdf:
+    enabled: true
+    extract_images: false
+    ocr_enabled: false
+    ocr_language: "eng"
+
+  email:
+    enabled: true
+    server_type: "file"  # file for JSON exports
+    folder: "INBOX"
+
+# Processing Configuration
+processing:
+  cleaning:
+    remove_extra_whitespace: true
+    normalize_unicode: true
+    remove_html_tags: true
+    remove_special_characters: false
+    remove_pii: false
+    pii_types: ["email", "phone", "ssn"]
+
+  chunking:
+    strategy: "recursive"
+    chunk_size: 1000  # tokens or characters
+    chunk_overlap: 200
+    respect_sentence_boundaries: true
+    respect_paragraph_boundaries: true
+    min_chunk_size: 100
+
+# Embeddings Configuration
+embeddings:
+  provider: "openai"  # openai, huggingface, local
+  model: "text-embedding-3-small"
+  batch_size: 100
+  cache_enabled: true
+  cache_path: "./cache/embeddings"
+
+  # OpenAI-specific settings
+  openai:
+    api_key: "${OPENAI_API_KEY}"  # Use environment variable
+    base_url: "https://api.openai.com/v1"
+
+  # HuggingFace-specific settings (for production, use smaller models)
+  huggingface:
+    model_name: "sentence-transformers/all-MiniLM-L6-v2"
+    device: "cpu"
+
+  # Local model settings
+  local:
+    model_path: "./models/local-embeddings"
+    device: "cpu"
+
+# Vector Store Configuration
+vector_store:
+  provider: "faiss"
+  collection_name: "ai_documents"
+  dimension: 1536  # Must match embedding model
+
+  faiss:
+    index_path: "./data/faiss_index"
+    index_type: "IndexFlatL2"  # IndexFlatL2, IndexFlatIP, IndexIVFFlat
+
+# Metadata Configuration
+metadata:
+  lineage:
+    storage: "sqlite"
+    database_path: "./data/lineage.db"
+
+  schema:
+    version: "1.0"
+    strict_validation: true
+
+# Pipeline Configuration
+pipeline:
+  batch_size: 100
+  enable_parallel_processing: true
+  max_workers: 4
+  success_threshold: 95.0  # Minimum success rate percentage
+
+# Data Paths (environment-specific)
+paths:
+  data_directory: "./data"
+  cache_directory: "./cache"
+  logs_directory: "./logs"
+  temp_directory: "./temp"
+  pdf_source_directory: "./data/pdfs"
+  email_source_directory: "./data/emails"
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file_path: "./logs/pipeline.log"
+  max_file_size_mb: 100
+  backup_count: 5
+
+# Monitoring & Alerting
+monitoring:
+  enable_datadog: false
+  enable_slack_alerts: false
+  alert_on_failure: true
+  alert_on_low_success_rate: true
+
+# Environment-specific overrides
+# These can be used to customize behavior per environment
+environment:
+  name: "development"  # development, staging, production
+  debug_mode: true
+  sample_data_only: true  # Use only sample data for testing

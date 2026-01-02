@@ -1,0 +1,44 @@
+# AI-Ready Data Platform - Dependencies
+
+# PDF Processing
+pdfplumber>=0.10.0
+pypdf>=3.17.0
+
+# Email Processing
+html2text>=2020.1.16
+
+# Configuration
+pyyaml>=6.0
+
+# Utilities
+python-dateutil>=2.8.2
+
+# Token Counting (optional but recommended for accurate token counts)
+tiktoken>=0.5.0
+
+# Embeddings and Vector Store
+langchain>=0.1.0
+langchain-openai>=0.0.5
+langchain-community>=0.0.10
+faiss-cpu>=1.7.0
+numpy>=1.24.0
+
+# Pipeline Orchestration
+apache-airflow>=2.7.0
+apache-airflow-providers-amazon>=8.0.0  # For AWS integration (optional)
+apache-airflow-providers-google>=10.0.0  # For GCP integration (optional)
+
+# Optional: OCR Support (uncomment if needed)
+# pytesseract>=0.3.10
+# Pillow>=10.0.0
+
+# Optional: Enhanced monitoring (uncomment if needed)
+# apache-airflow-providers-datadog>=3.0.0
+# apache-airflow-providers-slack>=8.0.0
+
+# Development (optional)
+# pytest>=7.4.0
+# pytest-cov>=4.1.0
+# black>=23.0.0
+# mypy>=1.5.0
+

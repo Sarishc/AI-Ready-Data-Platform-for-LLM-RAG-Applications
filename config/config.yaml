@@ -1,0 +1,155 @@
+# AI-Ready Data Platform Configuration
+# This file contains all configuration settings for the platform
+
+# Ingestion Configuration
+ingestion:
+  pdf:
+    enabled: true
+    extract_images: false
+    ocr_enabled: false
+    ocr_language: "eng"
+  
+  email:
+    enabled: false
+    server_type: "imap"  # imap, pop3, file
+    server_host: ""
+    server_port: 993
+    username: ""
+    password: ""
+    use_ssl: true
+    folder: "INBOX"
+    date_range_days: 30
+
+# Processing Configuration
+processing:
+  cleaning:
+    remove_extra_whitespace: true
+    normalize_unicode: true
+    remove_html_tags: true
+    remove_special_characters: false
+    remove_pii: false
+    pii_types: ["email", "phone", "ssn"]  # Types to remove if remove_pii is true
+  
+  chunking:
+    strategy: "recursive"  # fixed, recursive, semantic
+    chunk_size: 1000  # characters or tokens
+    chunk_overlap: 200  # characters or tokens
+    respect_sentence_boundaries: true
+    respect_paragraph_boundaries: true
+    min_chunk_size: 100
+
+# Embeddings Configuration
+embeddings:
+  provider: "openai"  # openai, huggingface, local
+  model: "text-embedding-ada-002"
+  batch_size: 100
+  cache_enabled: true
+  cache_path: "./cache/embeddings"
+  
+  # OpenAI-specific settings
+  openai:
+    api_key: ""  # Set via environment variable
+    base_url: "https://api.openai.com/v1"
+  
+  # HuggingFace-specific settings
+  huggingface:
+    model_name: "sentence-transformers/all-MiniLM-L6-v2"
+    device: "cpu"  # cpu, cuda
+  
+  # Local model settings
+  local:
+    model_path: ""
+    device: "cpu"
+
+# Vector Store Configuration
+vector_store:
+  provider: "faiss"  # chroma, pinecone, weaviate, qdrant, faiss
+  collection_name: "documents"
+  dimension: 1536  # Should match embedding model dimensions
+  
+  # Chroma-specific settings
+  chroma:
+    persist_directory: "./data/chroma_db"
+    host: "localhost"
+    port: 8000
+  
+  # Pinecone-specific settings
+  pinecone:
+    api_key: ""  # Set via environment variable
+    environment: "us-east-1"
+    index_name: "documents"
+  
+  # Weaviate-specific settings
+  weaviate:
+    url: "http://localhost:8080"
+    api_key: ""
+  
+  # Qdrant-specific settings
+  qdrant:
+    url: "http://localhost:6333"
+    api_key: ""
+  
+  # FAISS-specific settings
+  faiss:
+    index_path: "./data/faiss_index"
+    index_type: "IndexFlatL2"  # IndexFlatL2, IndexIVFFlat, etc.
+
+# Metadata Configuration
+metadata:
+  lineage:
+    enabled: true
+    storage: "sqlite"  # sqlite, postgresql
+    database_path: "./data/lineage.db"
+    
+    # PostgreSQL-specific settings
+    postgresql:
+      host: "localhost"
+      port: 5432
+      database: "lineage"
+      username: ""
+      password: ""
+  
+  schema:
+    version: "1.0"
+    strict_validation: true
+
+# Pipeline Configuration
+pipeline:
+  airflow:
+    dag_id: "ai_data_pipeline"
+    schedule_interval: "0 */6 * * *"  # Every 6 hours
+    max_active_runs: 1
+    catchup: false
+  
+  batch_size: 100
+  enable_parallel_processing: true
+  max_workers: 4
+
+# Retrieval Configuration
+retrieval:
+  default_top_k: 5
+  max_top_k: 50
+  reranking:
+    enabled: false
+    model: "cross-encoder/ms-marco-MiniLM-L-6-v2"
+  
+  hybrid_search:
+    enabled: false
+    semantic_weight: 0.7
+    keyword_weight: 0.3
+
+# Logging Configuration
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file_path: "./logs/platform.log"
+  max_file_size_mb: 100
+  backup_count: 5
+
+# Data Paths
+paths:
+  data_directory: "./data"
+  cache_directory: "./cache"
+  logs_directory: "./logs"
+  temp_directory: "./temp"
+
